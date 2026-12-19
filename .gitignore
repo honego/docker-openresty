@@ -1,8 +1,13 @@
-.agents
-.codex
-.idea
-.vscode
+# editors and ides
+.idea/
+.vscode/
+*.swp
 
-# Related to build logs and build scripts.
-build.*
+# agents
+.agents/
+.codex/
+*.code-workspace/
+.codex-workflows/
+
+# logs
 *.log*
