@@ -5,7 +5,7 @@
 # https://github.com/openresty/docker-openresty
 # https://github.com/nginx/docker-nginx
 
-FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS base
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS base
 
 FROM base AS deps
 
@@ -43,9 +43,6 @@ ARG NGX_CACHE_PURGE_MODULE=
 # https://github.com/leev/ngx_http_geoip2_module
 ARG NGX_GEOIP2_MODULE=
 
-# https://github.com/facebook/zstd
-ARG ZSTD_VERSION=
-
 # https://github.com/GetPageSpeed/zstd-nginx-module
 ARG NGX_ZSTD_MODULE=
 
@@ -78,19 +75,17 @@ ARG RESTY_STRIP_BINARIES=
 
 RUN set -ex \
     && apk add --no-cache --virtual .build-deps \
+        brotli-dev \
         build-base \
         cargo \
         clang-dev \
-        cmake \
         curl \
         git \
         jansson-dev \
         libmaxminddb-dev \
         linux-headers \
-        lz4-dev \
         perl-dev \
-        tar \
-        xz-dev \
+        zstd-dev \
 ##############################
 # Build zlib.
     && cd /tmp \
@@ -136,26 +131,8 @@ RUN set -ex \
     && curl -fsSL https://github.com/nginx/nginx-acme/releases/download/v$NGX_ACME_MODULE/nginx-acme-$NGX_ACME_MODULE.tar.gz | tar fxz - \
     && git clone --depth 1 --branch $NGX_AUTH_JWT_MODULE --recurse-submodules --shallow-submodules https://github.com/kjdev/nginx-auth-jwt nginx-auth-jwt-$NGX_AUTH_JWT_MODULE \
     && git clone --depth 1 --recurse-submodules --shallow-submodules -j8 https://github.com/google/ngx_brotli ngx-brotli-module \
-    && cmake \
-        -S ngx-brotli-module/deps/brotli \
-        -B ngx-brotli-module/deps/brotli/out \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DBUILD_SHARED_LIBS=OFF \
-    && cmake \
-        --build ngx-brotli-module/deps/brotli/out \
-        --target brotlienc \
-        --parallel $(getconf _NPROCESSORS_ONLN) \
     && curl -fsSL https://github.com/nginx-modules/ngx_cache_purge/archive/$NGX_CACHE_PURGE_MODULE.tar.gz | tar fxz - \
     && curl -fsSL https://github.com/leev/ngx_http_geoip2_module/archive/$NGX_GEOIP2_MODULE.tar.gz | tar fxz - \
-    && curl -fsSL https://github.com/facebook/zstd/releases/download/v$ZSTD_VERSION/zstd-$ZSTD_VERSION.tar.gz | tar fxz - \
-    && cd zstd-$ZSTD_VERSION \
-    && make clean \
-    && CPPFLAGS="-I/usr/local/openresty/zlib/include" \
-        CFLAGS="-fPIC" \
-        LDFLAGS="-L/usr/local/openresty/zlib/lib -Wl,-rpath,/usr/local/openresty/zlib/lib" \
-        make -j$(getconf _NPROCESSORS_ONLN) \
-    && make install \
-    && cd /tmp \
     && curl -fsSL https://github.com/GetPageSpeed/zstd-nginx-module/archive/$NGX_ZSTD_MODULE.tar.gz | tar fxz - \
 ##############################
 # Build modules.
@@ -165,7 +142,7 @@ RUN set -ex \
     && eval ./configure -j$(getconf _NPROCESSORS_ONLN) $RESTY_ADD_DYNAMIC_MODULE_OPTIONS $RESTY_TOOLCHAIN_OPTIONS \
     && make -j$(getconf _NPROCESSORS_ONLN) \
     && if [ -n "$RESTY_STRIP_BINARIES" ]; then \
-        strip --strip-unneeded build/nginx-*/objs/*.so /usr/local/lib/libzstd.so.$ZSTD_VERSION || exit 1; \
+        strip --strip-unneeded build/nginx-*/objs/*.so || exit 1; \
     fi \
     && apk del --no-network .build-deps
 
@@ -247,7 +224,6 @@ RUN set -ex \
         curl \
         linux-headers \
         perl-dev \
-        tar \
 ##############################
 # Build openresty.
     && cd /tmp \
@@ -305,7 +281,6 @@ LABEL org.opencontainers.image.authors="honeok <i@honeok.com>"
 ARG RESTY_VERSION=
 ENV RESTY_VERSION=$RESTY_VERSION
 
-COPY --from=deps /usr/local/lib/libzstd.so* /usr/local/lib/
 COPY --from=build /usr/local/openresty /usr/local/openresty
 
 RUN set -ex \
