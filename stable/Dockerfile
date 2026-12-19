@@ -159,6 +159,7 @@ ARG RESTY_CONFIGURE_OPTIONS="\
     --group=nginx \
     --without-select_module \
     --without-poll_module \
+    --with-control-api \
     --with-threads \
     --with-file-aio \
     --with-http_ssl_module \
@@ -177,6 +178,7 @@ ARG RESTY_CONFIGURE_OPTIONS="\
     --with-http_secure_link_module \
     `# --with-http_degradation_module` \
     --with-http_slice_module \
+    --with-http_json_module \
     --with-http_stub_status_module \
     --http-client-body-temp-path=/var/cache/openresty/client_temp \
     --http-proxy-temp-path=/var/cache/openresty/proxy_temp \
