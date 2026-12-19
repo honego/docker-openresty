@@ -165,7 +165,7 @@ RUN set -ex \
     && eval ./configure -j$(getconf _NPROCESSORS_ONLN) $RESTY_ADD_DYNAMIC_MODULE_OPTIONS $RESTY_TOOLCHAIN_OPTIONS \
     && make -j$(getconf _NPROCESSORS_ONLN) \
     && if [ -n "$RESTY_STRIP_BINARIES" ]; then \
-        strip --strip-unneeded build/nginx-*/objs/*.so || exit 1; \
+        strip --strip-unneeded build/nginx-*/objs/*.so /usr/local/lib/libzstd.so.$ZSTD_VERSION || exit 1; \
     fi \
     && apk del --no-network .build-deps
 
@@ -305,6 +305,7 @@ LABEL org.opencontainers.image.authors="honeok <i@honeok.com>"
 ARG RESTY_VERSION=
 ENV RESTY_VERSION=$RESTY_VERSION
 
+COPY --from=deps /usr/local/lib/libzstd.so* /usr/local/lib/
 COPY --from=build /usr/local/openresty /usr/local/openresty
 
 RUN set -ex \
