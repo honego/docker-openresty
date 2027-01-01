@@ -1,5 +1,3 @@
-# OpenResty
-
 <img src="https://cdn.jsdelivr.net/gh/marwin1991/profile-technology-icons@7fe6a09977843ed4636e297fd97d90eee5a1fa76/icons/openresty.png" alt="openresty" width="250">
 
 [![GitHub Release](https://img.shields.io/github/v/tag/openresty/openresty.svg?label=stable&logo=github&color=blue)](https://github.com/openresty/openresty)
